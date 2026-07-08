@@ -1,7 +1,7 @@
-"""PAMHI command-line interface.
+"""Mudzi command-line interface.
 
-    pamhi discover --db catalog.db [--source who-iris] [--from-file page.xml]
-    pamhi list --db catalog.db
+    mudzi discover --db catalog.db [--source who-iris] [--from-file page.xml]
+    mudzi list --db catalog.db
 """
 
 from __future__ import annotations
@@ -10,14 +10,14 @@ import argparse
 import sys
 from pathlib import Path
 
-from pamhi.agents.base import AuditLog
-from pamhi.agents.discovery import DiscoveryAgent
-from pamhi.catalog import Catalog
-from pamhi.sources.registry import load_registry
+from mudzi.agents.base import AuditLog
+from mudzi.agents.discovery import DiscoveryAgent
+from mudzi.catalog import Catalog
+from mudzi.sources.registry import load_registry
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="pamhi")
+    parser = argparse.ArgumentParser(prog="mudzi")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_disc = sub.add_parser("discover", help="harvest a source into the catalog")

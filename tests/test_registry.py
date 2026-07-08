@@ -1,6 +1,6 @@
 import unittest
 
-from pamhi.sources.registry import load_registry
+from mudzi.sources.registry import load_registry
 
 
 class RegistryTests(unittest.TestCase):

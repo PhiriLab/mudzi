@@ -2,11 +2,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pamhi.agents.base import AuditLog
-from pamhi.agents.discovery import DiscoveryAgent, is_mental_health, parse_oai_records
-from pamhi.catalog import Catalog
-from pamhi.models import LicenceFamily
-from pamhi.sources.registry import load_registry
+from mudzi.agents.base import AuditLog
+from mudzi.agents.discovery import DiscoveryAgent, is_mental_health, parse_oai_records
+from mudzi.catalog import Catalog
+from mudzi.models import LicenceFamily
+from mudzi.sources.registry import load_registry
 
 FIXTURE = Path(__file__).parent / "fixtures" / "oai_listrecords.xml"
 

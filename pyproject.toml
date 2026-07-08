@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pamhi"
+name = "mudzi"
 version = "0.1.0"
 description = "Pan-African Mental Health Implementation intelligence platform"
 readme = "README.md"
@@ -14,7 +14,7 @@ license = { text = "Apache-2.0" }
 dependencies = []
 
 [project.scripts]
-pamhi = "pamhi.cli:main"
+mudzi = "mudzi.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

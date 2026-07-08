@@ -15,10 +15,10 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from pamhi.agents.base import Agent
-from pamhi.catalog import Catalog
-from pamhi.models import AutonomyTier, LicenceFamily, ResourceRecord
-from pamhi.sources.registry import Source
+from mudzi.agents.base import Agent
+from mudzi.catalog import Catalog
+from mudzi.models import AutonomyTier, LicenceFamily, ResourceRecord
+from mudzi.sources.registry import Source
 
 _NS = {
     "oai": "http://www.openarchives.org/OAI/2.0/",
@@ -128,7 +128,7 @@ def fetch_oai_page(endpoint: str, resumption_token: str = "", timeout: int = 60)
     else:
         params = {"verb": "ListRecords", "metadataPrefix": "oai_dc"}
     url = f"{endpoint}?{urllib.parse.urlencode(params)}"
-    req = urllib.request.Request(url, headers={"User-Agent": "pamhi-discovery/0.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "mudzi-discovery/0.1"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="replace")
 

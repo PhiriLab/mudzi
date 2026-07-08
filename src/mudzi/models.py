@@ -1,4 +1,4 @@
-"""Core data model for PAMHI Phase 0.
+"""Core data model for Mudzi Phase 0.
 
 Deliberately stdlib-only (dataclasses): Phase 1 migrates these shapes to
 Pydantic + Postgres without changing field semantics (docs/ARCHITECTURE.md §3).

@@ -6,7 +6,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from pamhi.models import LicenceFamily
+from mudzi.models import LicenceFamily
 
 REGISTRY_PATH = Path(__file__).with_name("registry.json")
 

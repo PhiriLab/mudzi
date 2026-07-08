@@ -1,4 +1,4 @@
-# PAMHI Implementation Roadmap
+# Mudzi Implementation Roadmap
 
 Phases are gated by evidence (fidelity metrics, reviewer capacity, funding), not by dates
 alone. Durations assume a small core team (1–2 engineers, 1 clinical lead, part-time

@@ -1,4 +1,4 @@
-# Vision Critique — Pan-African Mental Health Knowledge Translation and Implementation Intelligence Platform (PAMHI)
+# Vision Critique — Pan-African Mental Health Knowledge Translation and Implementation Intelligence Platform (Mudzi)
 
 *Status: v1.0 — pre-architecture critique, July 2026*
 
@@ -168,8 +168,10 @@ cannot have.
 12. **Deletion/update semantics**: what happens when WHO supersedes or withdraws a
     document (e.g., mhGAP-IG v3 replacing v2)? Needs supersession chains and automatic
     "outdated" banners on derived artifacts.
-13. **A name.** Working title used here: **PAMHI** (Pan-African Mental Health
-    Implementation intelligence). Naming should be revisited with African partners.
+13. **A name.** Resolved: **Mudzi** — Chichewa/Chinyanja for *village* — chosen by the
+    founder from "it takes a whole village to raise a child" and the ubuntu concept
+    (*umuntu ngumuntu ngabantu*). An African-language name avoids the Ubuntu-OS
+    trademark collision while keeping the communal ethic at the centre of the identity.
 
 ## 4. Improvements to scope and sequencing
 

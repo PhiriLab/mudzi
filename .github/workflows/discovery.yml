@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Harvest WHO IRIS
-        run: PYTHONPATH=src python -m pamhi.cli discover --source who-iris --db catalog.db --audit-log audit.jsonl
+        run: PYTHONPATH=src python -m mudzi.cli discover --source who-iris --db catalog.db --audit-log audit.jsonl
       - name: Upload catalog artifact
         uses: actions/upload-artifact@v4
         with:

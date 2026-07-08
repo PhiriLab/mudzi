@@ -1,4 +1,4 @@
-# PAMHI Governance Model (v0)
+# Mudzi Governance Model (v0)
 
 ## Bodies
 - **Clinical Editorial Board** — owns Tier 2/3 sign-off policy, safe-messaging rules,

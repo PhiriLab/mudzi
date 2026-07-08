@@ -1,4 +1,4 @@
-# PAMHI System Architecture
+# Mudzi System Architecture
 
 *v1.0 — implements the corrected vision per [VISION_CRITIQUE.md](VISION_CRITIQUE.md)*
 

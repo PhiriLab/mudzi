@@ -10,7 +10,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from pamhi.models import LicenceFamily, ResourceRecord
+from mudzi.models import LicenceFamily, ResourceRecord
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS resource (

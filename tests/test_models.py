@@ -1,6 +1,6 @@
 import unittest
 
-from pamhi.models import LicenceFamily, ResourceRecord
+from mudzi.models import LicenceFamily, ResourceRecord
 
 
 def make_record(**overrides):

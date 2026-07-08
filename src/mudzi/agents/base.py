@@ -11,7 +11,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from pamhi.models import AutonomyTier
+from mudzi.models import AutonomyTier
 
 
 class AuditLog:

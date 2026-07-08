@@ -1,11 +1,15 @@
-# PAMHI — Pan-African Mental Health Implementation intelligence
+# Mudzi — Pan-African Mental Health Implementation Intelligence
 
-An open-source platform that transforms publicly available mental health evidence
-(starting with WHO resources) into accessible, culturally relevant, actionable resources
-for Africa — with mechanical enforcement of attribution, licensing, fidelity to source,
-and human sign-off wherever clinical safety is at stake.
+**Mudzi** (Chichewa/Chinyanja: *village*) — named for the African proverb
+*"it takes a whole village to raise a child"* and the ubuntu philosophy,
+*umuntu ngumuntu ngabantu* — a person is a person through other people.
+Mudzi is the village: an open-source commons that gives evidence-based mental
+health knowledge back to the continent.
 
-> *PAMHI is a working title pending consultation with African partners.*
+The platform transforms publicly available mental health evidence (starting with WHO
+resources) into accessible, culturally relevant, actionable resources for Africa — with
+mechanical enforcement of attribution, licensing, fidelity to source, and human sign-off
+wherever clinical safety is at stake.
 
 ## Read first
 | Document | What it is |
@@ -32,11 +36,11 @@ Working now, stdlib-only (Python ≥3.11, no dependencies):
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 # harvest a saved OAI-PMH page into the catalog (deterministic demo)
-PYTHONPATH=src python3 -m pamhi.cli discover --from-file tests/fixtures/oai_listrecords.xml --db catalog.db
-PYTHONPATH=src python3 -m pamhi.cli list --db catalog.db
+PYTHONPATH=src python3 -m mudzi.cli discover --from-file tests/fixtures/oai_listrecords.xml --db catalog.db
+PYTHONPATH=src python3 -m mudzi.cli list --db catalog.db
 
 # live harvest of WHO IRIS (endpoint verification pending — ROADMAP Phase 0)
-PYTHONPATH=src python3 -m pamhi.cli discover --source who-iris --db catalog.db
+PYTHONPATH=src python3 -m mudzi.cli discover --source who-iris --db catalog.db
 ```
 
 Implemented: federated source registry with trust/licence policies · core data model with
