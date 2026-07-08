@@ -1,0 +1,198 @@
+# Vision Critique — Pan-African Mental Health Knowledge Translation and Implementation Intelligence Platform (PAMHI)
+
+*Status: v1.0 — pre-architecture critique, July 2026*
+
+This document critiques the founding vision before any code was written, identifies missing
+components, and proposes concrete improvements. The architecture ([ARCHITECTURE.md](ARCHITECTURE.md))
+and roadmap ([ROADMAP.md](ROADMAP.md)) implement the improved version of the vision, not the
+original one.
+
+---
+
+## 1. What the vision gets right
+
+- **The problem is real and well-framed.** WHO mental health resources (mhGAP-IG, PM+,
+  Self-Help Plus, Thinking Healthy, QualityRights) are high-quality, free, and dramatically
+  under-implemented across Africa. Knowledge translation (KT) — not evidence generation —
+  is the bottleneck. Building for the "last mile" of evidence is the right target.
+- **Federation-first is correct.** Designing the source model to be multi-organisation from
+  day one avoids a costly re-architecture when UNICEF, Africa CDC, or Ministry sources join.
+- **Privacy defaults are right.** Aggregated, anonymised analytics by default with opt-in
+  consent for research is the correct posture and matches both GDPR-class law and African
+  frameworks (Malabo Convention, POPIA, Kenya DPA 2019, Nigeria NDPA 2023).
+- **Attribution and evidence integrity as invariants** ("never alter scientific
+  recommendations", "every output references its source") are the right non-negotiables —
+  the architecture must *enforce* them mechanically, not merely state them.
+- **The Impact Discovery Agent is the most original idea** — treating "negative space"
+  (unaccessed resources, unserved regions, missing languages) as a first-class research
+  output is genuinely novel in this domain.
+
+## 2. Critical flaws in the vision as stated
+
+### 2.1 "Minimal human intervention" is the wrong goal for clinical content
+A fully autonomous pipeline that generates community health worker guides, clinical decision
+aids, and dosage-adjacent content, then auto-publishes to WhatsApp and social media, is a
+patient-safety incident waiting to happen. One hallucinated contraindication or mistranslated
+dose in a CHW guide can cause real harm, and errors propagate faster than corrections on
+messaging platforms.
+
+**Fix:** reframe from *minimal human intervention* to *minimal human effort with mandatory
+human sign-off at safety-critical gates*. The architecture defines four **autonomy tiers**:
+
+| Tier | Content class | Human role |
+|------|---------------|-----------|
+| T0 — Autonomous | Discovery, cataloguing, metadata, update detection | None (post-hoc audit log) |
+| T1 — Audited | Plain-language summaries, FAQs, social snippets *derived verbatim-adjacent from source* | Random-sample audit, automated fidelity checks |
+| T2 — Gated | CHW guides, implementation guides, patient leaflets, all translations | Named reviewer sign-off before publication |
+| T3 — Panel | Clinical decision aids, anything touching medication, suicide/self-harm content | Clinical editorial panel sign-off |
+
+Automation drives cost per artifact toward zero; humans stay where liability and harm live.
+Tiers can loosen per content-type as fidelity metrics accumulate evidence of safety.
+
+### 2.2 Licensing is treated as a footnote; it is actually a gating constraint
+Most WHO publications are **CC BY-NC-SA 3.0 IGO**. Adaptation and translation are permitted,
+but with binding conditions: mandatory adaptation/translation disclaimers ("This translation
+was not created by WHO; WHO is not responsible for its content"), no WHO logo, share-alike on
+derivatives, and **non-commercial only** (which constrains future sustainability models).
+Some WHO materials are *not* CC-licensed at all. Federated sources will have heterogeneous
+licences.
+
+**Fix:** a **licence compliance engine** in the ingestion layer: every source registry entry
+carries a licence family; every derived artifact inherits licence obligations and the correct
+disclaimers are injected mechanically at render time; resources with unknown/restrictive
+licences are catalogued (link + metadata only) but never transformed.
+
+### 2.3 Combinatorial explosion of outputs
+20 output formats × 12 audiences × 6 languages ≈ **1,400+ artifacts per source resource**.
+Pre-generating everything for hundreds of resources means enormous inference cost, an
+unreviewable QA burden, and a long tail of stale artifacts nobody reads.
+
+**Fix:** generate one canonical, structured, richly-cited **Knowledge Object (KO)** per
+resource (the expensive, carefully reviewed step), then **render on demand** into formats.
+Pre-generate only a small "core pack" (summary, FAQ, CHW guide, leaflet) per resource;
+everything else is rendered from the KO when requested or when demand signals justify it.
+This also makes corrections tractable: fix the KO once, re-render everywhere.
+
+### 2.4 No crisis-safety pathway
+The vision generates suicide-prevention and self-harm content for the public with no mention
+of safe-messaging guidelines or crisis signposting.
+
+**Fix:** a mandatory **safety layer**: all public-facing artifacts touching suicide,
+self-harm, or abuse (a) follow WHO/IASP safe-reporting guidelines, (b) embed
+country-localised helpline directories (maintained as data, not prose), and (c) are always
+Tier 3. This is non-negotiable infrastructure, not content polish.
+
+### 2.5 Cultural adaptation cannot be fully automated — and shouldn't be
+"Culturally relevant" translation done entirely by models, with no Africans in the loop,
+reproduces the extractive dynamic the platform exists to correct, and will produce subtle
+conceptual errors (idioms of distress, stigma vocabulary, faith framings) that automated
+metrics won't catch.
+
+**Fix:** make the **in-country reviewer network a first-class system component** — a reviewer
+workbench, per-language terminology glossaries and translation memories that reviewers
+curate, named credit on artifacts, and a community advisory board in governance. The AI
+drafts; the network validates and localises.
+
+### 2.6 Evaluation circularity
+The platform measuring its own impact with its own agents will flatter itself. "Which
+resources are rarely accessed" is uninterpretable without denominators and baselines.
+
+**Fix:** publish evaluation datasets and dashboard definitions openly; pre-register the
+evaluation framework; partner with an independent academic group for periodic external
+evaluation; distinguish *reach* metrics (defensible) from *implementation/outcome* claims
+(require consented study designs).
+
+### 2.7 No sustainability or cost model
+"Sustainable" appears throughout, but nothing addresses who pays for inference, hosting,
+WhatsApp Business API fees, or reviewer honoraria — and the NC licence closes off many
+revenue routes.
+
+**Fix:** design for **near-zero marginal cost**: static-site-first publishing, render-on-
+demand, aggressive caching, small models for routine tasks, batch inference. Include a
+funding workstream in the roadmap (grants: Wellcome, Grand Challenges Canada, NIHR global
+health; institutional hosting by a university WHO Collaborating Centre). Track and publish
+cost-per-artifact as a platform metric.
+
+### 2.8 Auto-posting to social platforms is higher-risk than it looks
+Platform ToS for automated posting, error amplification, no retraction protocol, and
+engagement-optimisation pressure all cut against "autonomous social dissemination".
+
+**Fix:** social content is *prepared* automatically but *published* through scheduled,
+human-visible queues (Tier 1/2 by content class), with a **versioned correction and errata
+protocol**: every artifact carries a version + permalink; corrections propagate to all
+renderings; retraction notices are pushed to channels where an erroneous artifact appeared.
+
+### 2.9 Regulatory edge: clinical decision aids
+Interactive "clinical decision aids" can cross into software-as-a-medical-device territory
+in some jurisdictions.
+
+**Fix:** in early phases, decision aids are static, source-faithful reproductions of
+WHO algorithms (e.g., mhGAP-IG decision trees) with explicit provenance — not novel
+interactive logic. Legal review before anything adaptive ships.
+
+### 2.10 Impact Discovery Agent has a cold-start problem
+Its questions ("which resources are rarely accessed?", "which barriers recur in feedback?")
+require months of usage data that won't exist at launch.
+
+**Fix:** phase it. At launch it runs on *supply-side* signals that exist on day one
+(corpus coverage by language/condition/audience vs. WHO burden-of-disease data — a
+"coverage vs. burden" gap map). Demand-side intelligence activates once analytics
+accumulate. This gives it real output from month one without pretending to insight it
+cannot have.
+
+## 3. Missing components (not in the vision at all)
+
+1. **Review workbench + reviewer identity/credit system** (the human half of the pipeline).
+2. **Licence compliance engine** (§2.2).
+3. **Crisis-safety layer and localized helpline directory** (§2.4).
+4. **Correction/errata/retraction protocol** with artifact versioning (§2.8).
+5. **Fidelity QA harness**: automated checks that generated artifacts do not contradict
+   their source (citation-grounding checks, claim-alignment scoring, numeric-value
+   invariance tests, forbidden-content rules) run on every artifact before any gate.
+6. **Terminology & translation memory layer** per language — consistency across artifacts
+   is impossible without it.
+7. **Provenance model** (W3C PROV-style): every artifact traceable to source resource,
+   prompt/template version, model version, reviewer, and date. Required for trust,
+   debugging, and research reproducibility.
+8. **Model abstraction + evaluation**: no LLM vendor lock-in; per-task model routing
+   (small models for routine transforms); regression evals so model upgrades don't silently
+   change clinical content.
+9. **Abuse/misinformation surface management**: comment/feedback channels will attract
+   spam and harmful content; feedback intake needs moderation.
+10. **Security plane**: authenticated researcher access implies accounts, roles, audit
+    logs, and a data-access committee — none specified.
+11. **Distribution channels beyond the web**: the vision says "offline" but not how.
+    Concrete: PWA with offline caching, printable PDF packs, low-size downloads (<1 MB
+    targets), and partner-mediated distribution (training institutions, CHW programmes).
+    SMS/USSD/IVR are flagged as future work with real telco cost implications.
+12. **Deletion/update semantics**: what happens when WHO supersedes or withdraws a
+    document (e.g., mhGAP-IG v3 replacing v2)? Needs supersession chains and automatic
+    "outdated" banners on derived artifacts.
+13. **A name.** Working title used here: **PAMHI** (Pan-African Mental Health
+    Implementation intelligence). Naming should be revisited with African partners.
+
+## 4. Improvements to scope and sequencing
+
+The single most important change: **prove the full pipeline narrow and deep before going
+wide.** Phase 1 targets:
+
+- **~12 flagship WHO resources** (mhGAP-IG 2.0, mhGAP-HIG, PM+ individual & group,
+  Thinking Healthy, Self-Help Plus, Doing What Matters in Times of Stress, LIVE LIFE
+  suicide prevention, QualityRights core modules, iSupport, EQUIP, Caregiver Skills
+  Training) — chosen for licence clarity, implementation relevance, and audience spread.
+- **2 languages** (English, French), **4 core formats**, **3 audiences**
+  (CHWs, primary care, patients/carers).
+- Full pipeline: discovery → KO synthesis → gated translation → static publication →
+  analytics — with every invariant (attribution, licence, fidelity, safety) enforced.
+
+Everything else in the vision survives, but as roadmap phases contingent on the pilot's
+fidelity metrics and reviewer-network capacity, not as launch scope.
+
+## 5. Verdict
+
+The vision is fundable and buildable, but only after replacing "autonomous end-to-end" with
+"autonomous where safe, gated where clinical", making licensing and safety mechanical
+invariants, collapsing the output matrix into canonical Knowledge Objects with on-demand
+rendering, and cutting Phase 1 scope to a provable pilot. The architecture that follows is
+designed so that the *original* ambition (full format matrix, many languages, federation,
+impact discovery) remains reachable without redesign — it is sequenced, not abandoned.

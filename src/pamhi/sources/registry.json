@@ -1,0 +1,55 @@
+{
+  "sources": [
+    {
+      "id": "who-iris",
+      "name": "WHO Institutional Repository for Information Sharing (IRIS)",
+      "org": "World Health Organization",
+      "harvest_protocol": "oai-pmh",
+      "endpoint": "https://iris.who.int/server/oai/request",
+      "default_licence": "cc-by-nc-sa-3.0-igo",
+      "trust_status": "trusted",
+      "status": "active",
+      "notes": "DSpace repository. Endpoint verified live 2026-07-08 (Identify + ListRecords OK). Default licence is per-item overridable; some WHO items are all-rights-reserved."
+    },
+    {
+      "id": "who-mindbank",
+      "name": "WHO MiNDbank",
+      "org": "World Health Organization",
+      "harvest_protocol": "manual",
+      "endpoint": "https://extranet.who.int/mindbank/",
+      "default_licence": "unknown",
+      "trust_status": "trusted",
+      "status": "planned"
+    },
+    {
+      "id": "unicef-pubs",
+      "name": "UNICEF Publications",
+      "org": "UNICEF",
+      "harvest_protocol": "sitemap",
+      "endpoint": "https://www.unicef.org/reports",
+      "default_licence": "unknown",
+      "trust_status": "pending-review",
+      "status": "planned"
+    },
+    {
+      "id": "unhcr-pubs",
+      "name": "UNHCR Operational Data / Publications",
+      "org": "UNHCR",
+      "harvest_protocol": "manual",
+      "endpoint": "https://www.unhcr.org/publications",
+      "default_licence": "unknown",
+      "trust_status": "pending-review",
+      "status": "planned"
+    },
+    {
+      "id": "africa-cdc",
+      "name": "Africa CDC Resources",
+      "org": "Africa Centres for Disease Control and Prevention",
+      "harvest_protocol": "manual",
+      "endpoint": "https://africacdc.org/resources/",
+      "default_licence": "unknown",
+      "trust_status": "pending-review",
+      "status": "planned"
+    }
+  ]
+}

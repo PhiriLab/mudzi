@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+catalog.db
+audit.jsonl
+dist/
+.DS_Store

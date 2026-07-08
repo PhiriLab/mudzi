@@ -1,0 +1,51 @@
+# PAMHI — Pan-African Mental Health Implementation intelligence
+
+An open-source platform that transforms publicly available mental health evidence
+(starting with WHO resources) into accessible, culturally relevant, actionable resources
+for Africa — with mechanical enforcement of attribution, licensing, fidelity to source,
+and human sign-off wherever clinical safety is at stake.
+
+> *PAMHI is a working title pending consultation with African partners.*
+
+## Read first
+| Document | What it is |
+|---|---|
+| [docs/VISION_CRITIQUE.md](docs/VISION_CRITIQUE.md) | Critique of the founding vision: flaws, missing components, improvements |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System architecture, data model, agent framework, API sketch |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Phased implementation roadmap with exit criteria |
+| [docs/GOVERNANCE.md](docs/GOVERNANCE.md) | Governance bodies and non-negotiable invariants |
+
+## Key design decisions (see critique for reasoning)
+- **Autonomy tiers T0–T3**: fully autonomous cataloguing; audited summaries; human-gated
+  clinical/translated content; panel-reviewed decision aids and suicide/self-harm content.
+- **Canonical Knowledge Objects, render on demand** — not pre-generating the full
+  20-formats × 12-audiences × 6-languages matrix.
+- **Licence compliance engine**: resources without adaptation-permitting licences are
+  catalogued (link + metadata) but never transformed; required disclaimers injected at render.
+- **Low-bandwidth first**: static site, <100 KB pages, offline PWA, printable packs.
+
+## Phase 0 status (this repository)
+Working now, stdlib-only (Python ≥3.11, no dependencies):
+
+```bash
+# run the tests
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+
+# harvest a saved OAI-PMH page into the catalog (deterministic demo)
+PYTHONPATH=src python3 -m pamhi.cli discover --from-file tests/fixtures/oai_listrecords.xml --db catalog.db
+PYTHONPATH=src python3 -m pamhi.cli list --db catalog.db
+
+# live harvest of WHO IRIS (endpoint verification pending — ROADMAP Phase 0)
+PYTHONPATH=src python3 -m pamhi.cli discover --source who-iris --db catalog.db
+```
+
+Implemented: federated source registry with trust/licence policies · core data model with
+autonomy tiers and licence families · agent contract with append-only audit log · Evidence
+Discovery agent (OAI-PMH harvest, EN/FR mental-health classification, licence tagging,
+new/updated/unchanged detection) · tests · CI · scheduled-harvest workflow (manual trigger
+until the live endpoint is verified).
+
+## Licences
+Code: Apache-2.0 · Documentation: CC BY 4.0 · Derived content inherits its source licence
+(typically CC BY-NC-SA 3.0 IGO) with mandated adaptation/translation disclaimers. The WHO
+name and emblem are never used to imply endorsement.
