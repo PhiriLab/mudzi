@@ -10,6 +10,8 @@ or from a saved OAI-PMH XML file (deterministic runs and tests).
 
 from __future__ import annotations
 
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -65,12 +67,28 @@ def is_mental_health(record: ResourceRecord) -> bool:
     return any(term in haystack for term in MENTAL_HEALTH_TERMS)
 
 
+class OaiProtocolError(RuntimeError):
+    """An OAI-PMH <error> response (arrives as HTTP 200, not an HTTP error)."""
+
+
 def parse_oai_records(xml_text: str, source: Source) -> tuple[list[ResourceRecord], str]:
     """Parse an OAI-PMH ListRecords response into ResourceRecords.
 
     Returns (records, resumption_token); token is '' when the list is complete.
+    Raises OaiProtocolError on protocol errors (e.g. badResumptionToken) —
+    treating them as "list complete" would record a silent partial harvest as
+    success. Harvests are idempotent (catalog upserts), so failing loudly and
+    rerunning is always safe.
     """
     root = ET.fromstring(xml_text)
+
+    error = root.find("oai:error", _NS)
+    if error is not None:
+        code = error.get("code", "unknown")
+        if code == "noRecordsMatch":  # a legitimate, complete empty result
+            return [], ""
+        raise OaiProtocolError(f"OAI-PMH error {code}: {(error.text or '').strip()}")
+
     records: list[ResourceRecord] = []
 
     for rec in root.iter(f"{{{_NS['oai']}}}record"):
@@ -96,6 +114,12 @@ def parse_oai_records(xml_text: str, source: Source) -> tuple[list[ResourceRecor
 
         if "cc by-nc-sa" in rights or "creativecommons.org/licenses/by-nc-sa" in rights:
             licence = LicenceFamily.CC_BY_NC_SA_IGO
+        elif "by-nc" in rights or "creativecommons.org/licenses/by-nc" in rights:
+            # CC BY-NC / BY-NC-ND must never fall through to CC_BY: that would
+            # grant adaptation rights the licence may not permit. UNKNOWN keeps
+            # them catalogue-only until a governance decision adds explicit
+            # families for them (TODOS.md).
+            licence = LicenceFamily.UNKNOWN
         elif "cc by" in rights or "creativecommons.org/licenses/by/" in rights:
             licence = LicenceFamily.CC_BY
         elif rights:
@@ -122,15 +146,58 @@ def parse_oai_records(xml_text: str, source: Source) -> tuple[list[ResourceRecor
     return records, token
 
 
-def fetch_oai_page(endpoint: str, resumption_token: str = "", timeout: int = 60) -> str:
+# 4xx codes that are throttling/timeout signals, not permanent client errors.
+RETRYABLE_HTTP_CODES = frozenset({408, 429})
+MAX_RETRY_AFTER = 120.0  # never let a server-suggested delay exceed this
+
+
+def _retry_after_seconds(exc: urllib.error.HTTPError) -> float | None:
+    value = exc.headers.get("Retry-After") if exc.headers else None
+    try:
+        return float(value) if value else None
+    except (TypeError, ValueError):
+        return None
+
+
+def fetch_oai_page(
+    endpoint: str,
+    resumption_token: str = "",
+    timeout: int = 60,
+    retries: int = 4,
+    backoff: float = 2.0,
+) -> str:
+    """Fetch one ListRecords page, retrying transient failures.
+
+    A multi-hour unattended harvest must survive read timeouts, 5xx hiccups,
+    and throttling (429/408, honouring Retry-After); other client errors are
+    permanent and raised immediately.
+    """
     if resumption_token:
         params = {"verb": "ListRecords", "resumptionToken": resumption_token}
     else:
         params = {"verb": "ListRecords", "metadataPrefix": "oai_dc"}
     url = f"{endpoint}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, headers={"User-Agent": "mudzi-discovery/0.1"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+
+    for attempt in range(retries + 1):
+        delay = backoff * 2**attempt
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            retryable = exc.code >= 500 or exc.code in RETRYABLE_HTTP_CODES
+            if not retryable or attempt == retries:
+                raise
+            retry_after = _retry_after_seconds(exc)
+            if exc.fp is not None:  # wraps a live response; leaks sockets if dropped
+                exc.close()
+            if retry_after is not None:
+                delay = max(delay, min(retry_after, MAX_RETRY_AFTER))
+        except OSError:  # read timeouts, connection resets, DNS blips
+            if attempt == retries:
+                raise
+        time.sleep(delay)
+    raise AssertionError("unreachable")
 
 
 class DiscoveryAgent(Agent):
@@ -169,6 +236,12 @@ class DiscoveryAgent(Agent):
             records, _ = parse_oai_records(xml_text, source)
             yield records
             return
+
+        if source.harvest_protocol != "oai-pmh":
+            raise ValueError(
+                f"source {source.id!r} uses harvest_protocol"
+                f" {source.harvest_protocol!r}; live harvest supports only 'oai-pmh'"
+            )
 
         token = ""
         for _ in range(job.get("max_pages", 1000)):
