@@ -39,15 +39,20 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 PYTHONPATH=src python3 -m mudzi.cli discover --from-file tests/fixtures/oai_listrecords.xml --db catalog.db
 PYTHONPATH=src python3 -m mudzi.cli list --db catalog.db
 
-# live harvest of WHO IRIS (endpoint verification pending — ROADMAP Phase 0)
+# ask "what is missing?" — supply-side gap scan of the catalog (Inquiry Engine v0)
+PYTHONPATH=src python3 -m mudzi.cli gaps --db catalog.db
+
+# live harvest of WHO IRIS (endpoint verified 2026-07-09; a full sweep takes ~1h)
 PYTHONPATH=src python3 -m mudzi.cli discover --source who-iris --db catalog.db
 ```
 
 Implemented: federated source registry with trust/licence policies · core data model with
 autonomy tiers and licence families · agent contract with append-only audit log · Evidence
 Discovery agent (OAI-PMH harvest, EN/FR mental-health classification, licence tagging,
-new/updated/unchanged detection) · tests · CI · scheduled-harvest workflow (manual trigger
-until the live endpoint is verified).
+new/updated/unchanged detection) · Inquiry Engine v0 (supply-side gap scan: missing
+priority languages, absent/thin mhGAP priority conditions, licence-locked knowledge —
+every gap statement carries its denominator) · tests · CI · scheduled-harvest workflow
+(manual trigger; daily cron pending — see TODOS.md).
 
 ## Licences
 Code: Apache-2.0 · Documentation: CC BY 4.0 · Derived content inherits its source licence
