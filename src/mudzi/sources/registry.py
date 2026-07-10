@@ -10,7 +10,7 @@ from mudzi.models import LicenceFamily
 
 REGISTRY_PATH = Path(__file__).with_name("registry.json")
 
-VALID_PROTOCOLS = {"oai-pmh", "rss", "sitemap", "manual"}
+VALID_PROTOCOLS = {"oai-pmh", "rss", "sitemap", "manual", "e-utilities", "api"}
 VALID_TRUST = {"trusted", "pending-review", "rejected"}
 VALID_STATUS = {"active", "planned", "suspended"}
 

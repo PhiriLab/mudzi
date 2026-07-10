@@ -1,6 +1,7 @@
 # Vision Critique — Pan-African Mental Health Knowledge Translation and Implementation Intelligence Platform (Mudzi)
 
-*Status: v1.0 — pre-architecture critique, July 2026*
+*Status: v1.1 — pre-architecture critique (Part I, July 2026) plus critique of the
+expanded "intelligence platform" vision (Part II, July 2026)*
 
 This document critiques the founding vision before any code was written, identifies missing
 components, and proposes concrete improvements. The architecture ([ARCHITECTURE.md](ARCHITECTURE.md))
@@ -198,3 +199,123 @@ invariants, collapsing the output matrix into canonical Knowledge Objects with o
 rendering, and cutting Phase 1 scope to a provable pilot. The architecture that follows is
 designed so that the *original* ambition (full format matrix, many languages, federation,
 impact discovery) remains reachable without redesign — it is sequenced, not abandoned.
+
+---
+
+# Part II — Critique of the expanded vision (July 2026)
+
+The founder restated and expanded the vision: Mudzi should be an **"intellectual
+collaborator rather than a search engine"** — continuously asking *what are we missing,
+what assumptions are we making, whose voices are absent, which populations are invisible,
+which interventions are untested, what evidence would change our conclusions* — and it
+should ingest the primary literature (PubMed, Cochrane Library, African Journals Online,
+preprint servers) and produce **living reviews with methodological appraisal**, not only
+knowledge translation of WHO guidance.
+
+Part I's corrections all stand (autonomy tiers, licence engine, canonical KOs, safety
+layer, reviewer network). This part critiques only what is *new*.
+
+## 6. What the expansion gets right
+
+- **The intellectual-collaborator framing is the platform's strongest identity.** A search
+  engine over WHO PDFs already exists (IRIS). A system that maps the *negative space* of
+  African mental-health evidence — and publishes the map — does not. This is the moat and
+  the research contribution.
+- **"What evidence would change our conclusions?" is exactly the right question.** It is
+  value-of-information reasoning, and it converts a living review from a document into an
+  instrument: each conclusion carries declared *update triggers* (e.g. "an adequately
+  powered RCT of intervention X in population Y"), and discovery watches for them.
+- **Explicit uncertainty and honest contradiction reporting** extend Part I's transparency
+  invariants naturally; nothing in the existing architecture resists them.
+
+## 7. New flaws introduced by the expansion
+
+### 7.1 Appraising primary literature is a different — and riskier — capability than KT
+Part I's pipeline transforms *already-synthesised, already-appraised* guidance (WHO
+resolves the evidence questions; Mudzi translates the answers). Living reviews over
+PubMed/AJOL/preprints put Mudzi in the evidence-adjudication business: risk-of-bias
+assessment, effect-size comparison, certainty grading. Failure modes are new and worse:
+hallucinated appraisals, double-counting the same trial via its preprint and journal
+versions, treating unreviewed preprints as evidence, and miscounting multi-country studies.
+**Fix:** a dedicated **Evidence Appraisal agent** whose *structured extraction* (PICO,
+design, sample, effects) is T1-audited but whose *appraisal conclusions* (risk of bias,
+GRADE-style certainty) are **T2 — signed by a named methodologist**. Automated GRADE
+without a human methodologist is not credible and should never ship. Preprints are
+first-class *records* but flagged `unreviewed` and excluded from conclusions by default;
+a publication-watch job links them to their journal version (supersession chains from
+Part I §3.12 reused). Study deduplication (DOI/PMID/trial-registry-ID linkage) is
+mandatory before any counting.
+
+### 7.2 The named sources are not uniformly usable — the vision assumes they are
+- **Cochrane Library is not open access.** Abstracts and plain-language summaries are
+  freely readable; full reviews are paywalled in most countries (free access in many
+  African countries via HINARI/Research4Life is *read* access, not reuse rights).
+  Cochrane content is therefore **catalogue-and-link only** under Part I's licence
+  engine — cite it, point to it, never transform it.
+- **PubMed** is a metadata/abstract index, not a full-text corpus; reusable full text is
+  limited to the **PMC Open Access subset**, which carries per-article licences.
+- **AJOL** aggregates hundreds of journals with heterogeneous licences; per-item licence
+  resolution is required, exactly as the registry already does per-source.
+The licence-compliance engine from Part I §2.2 already has the right shape; the fix is
+scope-honesty: the vision must not promise synthesis over sources it may only cite.
+
+### 7.3 Curiosity outputs are claims too — and can become authoritative noise
+A published "evidence gap" or machine-generated hypothesis carries the platform's
+authority. Three specific dangers:
+1. **Absence-of-evidence errors.** "Our corpus contains nothing on X" is a statement
+   about *the corpus*, not the world. Every gap statement must carry its denominator
+   (what was searched, when, which sources) — the *missingness of the missingness map*
+   must itself be reported.
+2. **Volume without prioritisation is spam.** A generator can emit unlimited plausible
+   research questions. Each candidate must be scored against a declared rubric —
+   disease burden × evidence certainty × actionability × equity weight — and only the
+   top slice published.
+3. **False novelty.** "Untested intervention" claims must survive a check against trial
+   registries (PACTR, ClinicalTrials.gov) before publication, or the platform will
+   embarrass itself announcing gaps that are already funded studies.
+**Fix:** gap statements and hypotheses flow through the same artifact machinery as
+everything else: provenance, confidence, versioning, and a tier (T1 for mechanical
+coverage gaps, T2 for research-priority memos and hypotheses). They land in a public,
+versioned **Research Question Registry** where each entry shows its evidence, its
+rubric scores, and its status (open / under study / answered / retired).
+
+### 7.4 "Whose voices are absent?" requires metadata that sources do not carry
+Population demographics, study country, author affiliation and funding are not reliable
+Dublin Core fields; answering equity questions honestly requires a structured extraction
+schema (population, setting, country, age group, funder, author region) with per-field
+confidence — and the humility to report "unknown" as unknown. Equity analyses over
+low-confidence extractions must say so on their face.
+
+### 7.5 Hypothesis generation must be constrained to stay scientific
+Machine-generated hypotheses are only useful if they are **falsifiable, PICO-structured,
+grounded in cited observations, and labelled as machine-generated**. They are research
+prompts, never clinical recommendations — a hard forbidden-content rule in the QA
+harness, same class as "no new clinical recommendations" from Part I.
+
+## 8. Missing components introduced by the expansion
+
+1. **Evidence Appraisal agent** (§7.1) with structured study extraction + human-signed
+   certainty grading.
+2. **Study/claim data model**: `study`, `claim` (with citation locators — extends the KO
+   claims model), `study_link` (preprint↔publication, trial-registry linkage).
+3. **Inquiry Engine** (the curiosity mandate as a component, not a slogan): runs a
+   standing question battery over the corpus, emits `evidence_gap` and
+   `research_question` records with denominators, rubric scores, and provenance.
+4. **Research Question Registry** as a public, versioned platform output.
+5. **Update triggers on living-review conclusions** (the operational form of "what
+   evidence would change our conclusions"), watched by Discovery.
+6. **Trial-registry adapters** (PACTR, ClinicalTrials.gov) for novelty checks — read-only,
+   catalogue-class.
+7. **New source adapters**: PubMed E-utilities, PMC OA subset, AJOL, preprint servers —
+   each entering through the existing registry with per-source licence policy.
+
+## 9. Verdict on the expansion
+
+The expansion is right in direction and additive in architecture: nothing in Part I's
+design must be redesigned — agents are queue workers, sources are registry entries, and
+curiosity outputs are artifacts under the same governance. But it must be **sequenced with
+the same discipline as Part I**: the Inquiry Engine can ship a v0 on day one using
+supply-side signals the catalog already holds (extending §2.10's cold-start fix), while
+literature synthesis with appraisal is a later phase gated on a named methodologist, the
+study data model, and deduplication — because a wrong gap map wastes a grant application,
+but a wrong appraisal in a living review misleads everyone downstream of it.

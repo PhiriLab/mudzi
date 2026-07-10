@@ -1,6 +1,7 @@
 # Scheduled autonomous workflow: daily WHO IRIS harvest (Tier 0).
-# Manual-trigger only until the live endpoint and rate limits are verified
-# (ROADMAP Phase 0); then uncomment the cron schedule.
+# Endpoint verified live 2026-07-09 (full 272,999-record sweep). Cron stays
+# commented until the daily-schedule decision in TODOS.md ("Enable the
+# scheduled daily harvest") is taken; then uncomment.
 name: Evidence Discovery
 
 on:

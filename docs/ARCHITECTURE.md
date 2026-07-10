@@ -1,6 +1,7 @@
 # Mudzi System Architecture
 
-*v1.0 — implements the corrected vision per [VISION_CRITIQUE.md](VISION_CRITIQUE.md)*
+*v1.1 — implements the corrected vision per [VISION_CRITIQUE.md](VISION_CRITIQUE.md),
+including the epistemic layer from the expanded vision (critique Part II)*
 
 ## 1. Design principles
 
@@ -77,9 +78,24 @@ glossary_entry    (language, term, approved_translation, notes, reviewer_id)
 event             (id, at, agent, job_type, subject, payload jsonb)   -- append-only audit
 analytics_daily   (date, country, language, artifact_id, views, downloads)  -- aggregates only
 helpline          (country, org, phone, hours, scope, verified_at)
+
+-- Epistemic layer (critique Part II §8); lands with the phases that need it
+study             (id, resource_id, design, pico jsonb, countries[], population jsonb,
+                   sample_size, review_status[peer-reviewed|preprint], extraction_confidence)
+study_link        (study_id, linked_study_id, kind[preprint-of|registry-entry|duplicate])
+claim             (id, ko_id|review_id, text, citation_locators[], certainty
+                   [grade: high|moderate|low|very-low], certainty_signed_by,
+                   update_triggers jsonb)  -- "what evidence would change this conclusion"
+evidence_gap      (id, kind[language|condition|population|geography|intervention|licence],
+                   statement, denominator jsonb  -- what was searched, when, which sources
+                   , evidence jsonb, rubric_scores jsonb, status, version)
+research_question (id, gap_id, pico jsonb, rationale, novelty_checked_against[],
+                   status[open|under-study|answered|retired], tier, version)
 ```
 Claims inside a KO carry **citation locators** (source resource + page/section), which is
-what makes mechanical fidelity checking possible.
+what makes mechanical fidelity checking possible. Gap and question records carry a
+**denominator** — an "absence of evidence in our corpus" claim is meaningless without
+stating what the corpus covered at the time.
 
 ## 4. Agent framework
 
@@ -97,15 +113,26 @@ what makes mechanical fidelity checking possible.
   disclaimers present), safe-messaging rules for suicide/self-harm content, readability
   targets per audience.
 
-### 4.1 The six agents
+### 4.1 The eight agents
 | Agent | Tier(s) | Job types |
 |---|---|---|
-| Evidence Discovery | T0 | harvest source (OAI-PMH/RSS/sitemap), classify mental-health relevance, licence-tag, detect updates/supersessions |
+| Evidence Discovery | T0 | harvest source (OAI-PMH/RSS/sitemap/E-utilities), classify mental-health relevance, licence-tag, detect updates/supersessions, watch claim update-triggers |
+| Evidence Appraisal | T1 extraction / T2 certainty | structured study extraction (PICO, design, sample, effects), dedup/linkage (preprint↔journal↔registry); certainty grading drafted by machine, **signed by a named methodologist** |
 | Evidence Synthesis | T1 draft / T2 approve | build/refresh Knowledge Object, cross-resource living synthesis, contradiction flags |
 | Knowledge Translation | T2 (T1 for social snippets) | render KO → format × language × audience; apply glossary/translation memory |
 | Publication & Dissemination | T0 site build / T1 channels | build static site, produce download packs, queue channel content (WhatsApp/social) with human-visible scheduling |
 | Evaluation | T0 | aggregate privacy-preserving analytics, dashboards, periodic impact reports |
-| Impact Discovery | T1 | Phase 1: supply-side coverage-vs-burden gap maps; later: demand-side gap hypotheses, research priority memos |
+| Impact Discovery | T1 | Phase 1: supply-side coverage-vs-burden gap maps; later: demand-side gap hypotheses from usage signals |
+| Inquiry Engine | T0 corpus scans / T1 gap reports / T2 hypotheses | run the standing question battery over the corpus ("what is missing, whose voices are absent, which interventions untested"); emit evidence_gap + research_question records with denominators and rubric scores; novelty-check against trial registries; maintain the public Research Question Registry |
+
+The **Inquiry Engine** is the "intellectual collaborator" mandate as a component. It is
+distinct from Impact Discovery: Impact Discovery reasons over *usage* (what people access
+and lack); the Inquiry Engine reasons over *the evidence base itself* (what science exists,
+what it assumes, and what it has not asked). Both publish through the same artifact
+machinery — a gap statement is a claim like any other, with provenance, confidence,
+versioning, and a tier. Machine-generated hypotheses are always PICO-structured,
+falsifiable, labelled machine-generated, and are never clinical recommendations
+(forbidden-content rule in the QA harness).
 
 ## 5. Public platform
 

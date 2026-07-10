@@ -9,7 +9,11 @@ reviewers) — realistic for a grant-funded academic project.
 - [x] Repository scaffold: source registry, core data model, agent contract, audit log
 - [x] Evidence Discovery agent v0: WHO IRIS harvest (OAI-PMH), mental-health filtering,
       licence tagging, SQLite catalog with update detection; tests + CI
-- [ ] Verify IRIS OAI-PMH endpoint & rate limits against live service; harvest full WHO MH catalog
+- [x] Inquiry Engine v0: supply-side corpus gap scan (missing languages, thin priority
+      conditions, catalogue-only licences) emitting gap records with denominators; CLI + tests
+- [x] Verify IRIS OAI-PMH endpoint & rate limits against live service; harvest full WHO MH
+      catalog (2026-07-09: 272,999 records swept, 7,697 MH resources catalogued; harvester
+      retry-hardened after a mid-run timeout)
 - [ ] Recruit clinical editorial lead + 4–6 founding reviewers (EN/FR)
 - [ ] Funding applications drafted (Wellcome, Grand Challenges Canada, NIHR GHR)
 
@@ -28,6 +32,9 @@ roles filled on paper.
 - Static public site v1 with attribution/licence blocks, helpline directory (10 countries),
   privacy-preserving analytics
 - Impact Discovery v0: supply-side coverage-vs-burden gap map (publishable output)
+- Research Question Registry v0: Inquiry Engine gap records published on the site with
+  denominators, rubric scores (burden × certainty × actionability × equity), and versioning;
+  novelty checks against PACTR + ClinicalTrials.gov before anything is labelled "untested"
 
 **Exit criteria:** 12 resources × 4 formats × 2 languages live; 100% artifacts pass QA
 harness; ≥95% pass human review without safety-class corrections; cost-per-artifact known.
@@ -47,6 +54,11 @@ renderings and channels within 24h in a drill.
 ## Phase 3 — Federation & languages (months 12–20)
 - Source federation: UNICEF, UNHCR, Africa CDC, first Ministry of Health + WHO
   Collaborating Centre partners; per-source licence policies and trust review
+- Primary-literature ingestion begins: PubMed E-utilities + PMC OA subset, AJOL,
+  preprint servers (flagged `unreviewed`, publication-watch links to journal versions);
+  Cochrane catalogued link-only per licence engine
+- Evidence Appraisal agent pilot: structured study extraction (T1) + methodologist-signed
+  certainty grading (T2) on one narrow topic; study dedup/linkage proven before any counting
 - Contradiction detection across sources with editorial escalation policy
 - Languages: Arabic, Portuguese, Swahili (each gated on a reviewer pool + glossary)
 - Researcher data access: data-access committee, secure aggregate dataset exports
@@ -60,6 +72,9 @@ renderings and channels within 24h in a drill.
 - Consented research programme: implementation experience surveys, adaptation reports,
   outcome stories (ethics approvals in place)
 - Living syntheses across the corpus; supersession handling proven on a real WHO update
+- Living reviews with declared update triggers per conclusion ("what evidence would change
+  this"), watched by Discovery; Inquiry Engine v2 hypothesis memos (T2, PICO-structured,
+  labelled machine-generated)
 - Sustainability decision point: institutional home, hosting commitments, funding renewal
 
 **Deliberately deferred beyond Phase 4:** SMS/USSD/IVR channels, adaptive/interactive

@@ -50,6 +50,50 @@
       "default_licence": "unknown",
       "trust_status": "pending-review",
       "status": "planned"
+    },
+    {
+      "id": "pubmed",
+      "name": "PubMed / PMC Open Access subset",
+      "org": "US National Library of Medicine",
+      "harvest_protocol": "e-utilities",
+      "endpoint": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/",
+      "default_licence": "unknown",
+      "trust_status": "trusted",
+      "status": "planned",
+      "notes": "Roadmap Phase 3 (critique Part II §7.2). Abstracts are metadata only; transformable full text is limited to the PMC OA subset with per-article licences."
+    },
+    {
+      "id": "ajol",
+      "name": "African Journals Online",
+      "org": "AJOL",
+      "harvest_protocol": "oai-pmh",
+      "endpoint": "https://www.ajol.info/index.php/ajol/oai",
+      "default_licence": "unknown",
+      "trust_status": "pending-review",
+      "status": "planned",
+      "notes": "Roadmap Phase 3. Hundreds of journals with heterogeneous licences; per-item licence resolution required before any transformation."
+    },
+    {
+      "id": "cochrane",
+      "name": "Cochrane Library",
+      "org": "Cochrane",
+      "harvest_protocol": "manual",
+      "endpoint": "https://www.cochranelibrary.com/",
+      "default_licence": "all-rights-reserved",
+      "trust_status": "trusted",
+      "status": "planned",
+      "notes": "Catalogue-and-link ONLY (critique Part II §7.2): not open access; free access in many African countries via HINARI is read access, not reuse rights. Never transformed."
+    },
+    {
+      "id": "medrxiv",
+      "name": "medRxiv preprints",
+      "org": "Cold Spring Harbor Laboratory / BMJ / Yale",
+      "harvest_protocol": "api",
+      "endpoint": "https://api.biorxiv.org/details/medrxiv/",
+      "default_licence": "unknown",
+      "trust_status": "pending-review",
+      "status": "planned",
+      "notes": "Roadmap Phase 3. All records flagged unreviewed and excluded from conclusions by default; publication-watch links preprints to journal versions (critique Part II §7.1)."
     }
   ]
 }
